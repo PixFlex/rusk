@@ -1,0 +1,1066 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<title>لعبة المجازفة - المضيف</title>
+<link rel="icon" href="img/favicon.png" />
+<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="myBody" align="middle">
+    
+  <div id="settingsDiv" class="gameDiv" style="display: block;">
+    <table class="logoTable">
+      <tr>
+        <td colspan="1"></td>
+        <td colspan="6" align="center">
+          <img id="logoImg1" src="img/logo.png" width="85%" alt="Game Logo"/>
+        </td>
+        <td colspan="1"></td>
+      </tr>
+    </table>
+    <div class="settingsContainer">
+        <div class="settingGroup">
+            <label for="gameModeSelect" class="settingLabel">وضع اللعبة:</label>
+            <select id="gameModeSelect" class="mySelect" aria-label="Select game mode">
+                <option value="spectator" selected="selected">مشاهدة فقط</option>
+                <option value="multiplayer">لعب تفاعلي</option>
+            </select>
+        </div>
+        <div class="settingGroup">
+            <label for="teamNumberSelect" class="settingLabel">عدد الفرق:</label>
+            <select id="teamNumberSelect" class="mySelect" aria-label="Select number of teams">
+                <option selected="selected" value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+        </div>
+        <div class="settingGroup">
+            <label for="bombSelect" class="settingLabel">عدد القنابل:</label>
+            <select id="bombSelect" class="mySelect" aria-label="Select number of bombs">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected="selected">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+            </select>
+        </div>
+        <div class="settingGroup">
+            <label for="skipSelect" class="settingLabel">عدد بطاقات التخطي:</label>
+            <select id="skipSelect" class="mySelect" aria-label="Select number of skip cards">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected="selected">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+            </select>
+        </div>
+        <div class="settingGroup">
+            <label for="cardNumberSelect" class="settingLabel">عدد البطاقات الإجمالي:</label>
+            <select id="cardNumberSelect" class="mySelect" aria-label="Select number of cards">
+                <option value="40">40</option>
+                <option value="50">50</option>
+                <option value="60">60</option>
+                <option value="70" selected="selected">70</option>
+                <option value="80">80</option>
+                <option value="90">90</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+        <button class="startBtn" onclick="initializeGameSetup()" role="button" tabindex="0">إعداد اللعبة</button>
+    </div>
+  </div>
+
+  <div id="lobbyDiv" class="gameDiv" style="display: none;">
+    <h2 style="color: #FFD900;">لوبي اللعبة التفاعلية</h2>
+    <p id="gameIdDisplay"></p>
+    <p id="playerLinkInfo"></p>
+    <div class="lobbyContainer">
+        <div class="lobbySection">
+            <h3 class="lobbyLabel">اللاعبون المنضمون:</h3>
+            <ul id="joinedPlayersList"><li>لا يوجد لاعبون بعد...</li></ul>
+        </div>
+        <div id="teamAssignmentUIDiv">
+            <!-- Team assignment dropdowns will be generated here -->
+        </div>
+        <button class="lobbyBtn" onclick="startInteractiveGameFromLobby()">بدء اللعب الآن</button>
+    </div>
+  </div>
+
+
+  <div id="gameDiv" class="gameDiv" style="display: none;">
+    <table class="gameTable">
+      <tr>
+        <td colspan="2">
+          <p id="currentScoreP" style="font:15vmin impact;color: white;padding: 0%;margin: 0%;" aria-live="polite">0</p>
+        </td>
+        <td colspan="4" align="center">
+          <img id="logoImg2" src="" width="100%" alt="Game Logo"/>
+        </td>
+        <td colspan="1" style="text-align: center;">
+            <button class="updatetBtn settingsOpenBtn" onclick="showSettingsScreen()">الإعدادات</button>
+        </td>
+      </tr>
+      <tr >
+        <td colspan="2" class="updatetBtn" onclick="passTurn()" role="button" tabindex="0">التالي</td>    
+        <td colspan="4">
+            <p id="watchLink" style="text-align:center;cursor:pointer !important;color: white;font:2.2vmin Arial; margin-top: 1vmin !important;margin-bottom: 1vmin !important;" onclick="copyWatchLink()" title="Copy watch link">
+            </p>
+        </td>  
+        <td colspan="2" class="updatetBtn" onclick="updateNamesAndScoresToDatabase()" role="button" tabindex="0">تحديث الأسماء</td>         
+      </tr>
+    </table>
+    <table id="scoreTable" class="gameTable" aria-live="polite" aria-relevant="all">
+    </table>
+    <table id="cardsLayoutTable" class="gameTable" role="grid">
+    </table>
+  </div>
+
+<div id="forCopy" style="opacity: 0; position: absolute; left: -9999px;" aria-hidden="true"></div>
+<div id="snackbar" role="alert" aria-live="assertive" style="color: white;font:18px AlHurraBold;">تم نسخ الرابط</div>
+
+<script src="https://gstatic.com/firebasejs/8.6.5/firebase-app.js"></script>
+<script src="https://gstatic.com/firebasejs/8.6.5/firebase-analytics.js"></script>
+<script src="https://gstatic.com/firebasejs/8.6.5/firebase-database.js"></script>
+
+<script type="text/javascript">
+var firebaseConfig = {
+  apiKey: "AIzaSyDROBHFGlUii35q1jBxAjAV3NZT0lsGoCo",
+  authDomain: "test-34d3e.firebaseapp.com",
+  databaseURL: "https://test-34d3e-default-rtdb.firebaseio.com",
+  projectId: "test-34d3e",
+  storageBucket: "test-34d3e.appspot.com",
+  messagingSenderId: "335963579697",
+  appId: "1:335963579697:web:cdf6334dde1627ff7bfc10",
+  measurementId: "G-76JW2ZC5JD"
+};
+
+firebase.initializeApp(firebaseConfig);
+firebase.analytics(); 
+
+var db;
+var currentGameRef = null; 
+var currentDocName; 
+var gameDataListener = null; 
+var lobbyPlayersListener = null;
+var playerRequestsListener = null; 
+
+var watchLink; 
+var playerJoinLink; 
+
+var gameMode = "spectator"; 
+var numberOfCards = 70; 
+var numberOfRows = 7;   
+var cardsPerRow = 10;   
+var currentTurn = 1;    
+var numberOfTeams = 2; 
+var numberOfBombs = 3; 
+var numberOfSkips = 2; 
+
+var finalNamesArray = []; 
+var revealedArray = []; 
+var cardsRevealedThisTurn = []; 
+
+var myColorsArrayThisTurn = []; 
+var myNumsArrayThisTurn = []; 
+var newScore = 0;
+var bombEffectActive = false; 
+let localTeamAssignments = {}; 
+
+let joinedPlayersCache = []; 
+
+document.addEventListener("DOMContentLoaded", event => {
+  db = firebase.database();
+  document.getElementById("logoImg1").src = "img/logo.png";
+  document.getElementById('logoImg2').src = "img/logo.png";
+
+  var metaViewport = document.createElement('meta');
+  metaViewport.name = "viewport";
+  metaViewport.content = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no";
+  document.getElementsByTagName("head")[0].appendChild(metaViewport);
+});
+
+function getPlayerNameById(playerIdToFind) {
+    if (playerIdToFind === "HOST_PLAYER_ID") return "المضيف";
+    const player = joinedPlayersCache.find(p => p.playerId === playerIdToFind);
+    return player ? player.name : (playerIdToFind || "لاعب غير معروف"); 
+}
+
+function showSettingsScreen() {
+  document.getElementById("settingsDiv").style.display = "block";
+  document.getElementById("lobbyDiv").style.display = "none";
+  document.getElementById("gameDiv").style.display = "none";
+  if (currentGameRef) {
+    if (gameDataListener) currentGameRef.off('value', gameDataListener);
+    if (lobbyPlayersListener) currentGameRef.child('lobbyPlayers').off('value', lobbyPlayersListener);
+    if (playerRequestsListener) currentGameRef.child('gameState/playerRequests').off('value', playerRequestsListener);
+  }
+  currentGameRef = null;
+  gameDataListener = null;
+  lobbyPlayersListener = null;
+  playerRequestsListener = null;
+}
+
+function initializeGameSetup() {
+    gameMode = document.getElementById('gameModeSelect').value;
+    numberOfTeams = Number(document.getElementById('teamNumberSelect').value);
+    numberOfCards = Number(document.getElementById('cardNumberSelect').value);
+    numberOfBombs = Number(document.getElementById('bombSelect').value);
+    numberOfSkips = Number(document.getElementById('skipSelect').value);
+
+    if (numberOfCards <= 40) cardsPerRow = 6;
+    else if (numberOfCards <= 50) cardsPerRow = 7;
+    else if (numberOfCards < 100) cardsPerRow = 8;
+    else cardsPerRow = 10;
+    numberOfRows = Math.ceil(numberOfCards / cardsPerRow);
+
+    resetGameStateVars();
+    startNewGameSession(); 
+
+    if (gameMode === "multiplayer") {
+        document.getElementById("settingsDiv").style.display = "none";
+        document.getElementById("lobbyDiv").style.display = "block";
+        document.getElementById("gameIdDisplay").textContent = `معرّف اللعبة: ${currentDocName}`;
+        document.getElementById("playerLinkInfo").innerHTML = `رابط انضمام اللاعبين (انسخ وأرسل): <a href="${playerJoinLink}" target="_blank" style="word-break:break-all;">${playerJoinLink}</a>`;
+        buildTeamAssignmentUI();
+        listenForLobbyPlayers();
+    } else { 
+        document.getElementById("settingsDiv").style.display = "none";
+        document.getElementById("gameDiv").style.display = "block";
+        buildScoreTable();
+        buildCardsLayoutTable();
+        highlightCurrentTeam();
+        listenForGameUpdates(); 
+    }
+}
+
+function resetGameStateVars() {
+    revealedArray = [];
+    cardsRevealedThisTurn = [];
+    myColorsArrayThisTurn = [];
+    myNumsArrayThisTurn = [];
+    newScore = 0;
+    currentTurn = 1;
+    bombEffectActive = false;
+    localTeamAssignments = {};
+    joinedPlayersCache = [];
+    const currentScoreP = document.getElementById('currentScoreP');
+    if(currentScoreP) currentScoreP.textContent = '0';
+}
+
+
+function buildTeamAssignmentUI() {
+    const container = document.getElementById("teamAssignmentUIDiv");
+    if (!container) return;
+    container.innerHTML = '<h3 class="lobbyLabel">تعيين اللاعبين للفرق:</h3>';
+    for (let i = 1; i <= numberOfTeams; i++) {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'settingGroup'; 
+        
+        const label = document.createElement('label');
+        label.className = 'settingLabel';
+        label.htmlFor = `assignTeam${i}Player`;
+        label.textContent = `الفريق ${i}:`;
+        
+        const select = document.createElement('select');
+        select.className = 'mySelect';
+        select.id = `assignTeam${i}Player`;
+        select.innerHTML = '<option value="">-- اختر لاعب --</option>';
+        
+        groupDiv.appendChild(label);
+        groupDiv.appendChild(select);
+        container.appendChild(groupDiv);
+    }
+    updatePlayerAssignmentDropdowns(); 
+}
+
+function listenForLobbyPlayers() {
+    if (!currentGameRef) return;
+    const lobbyRef = currentGameRef.child('lobbyPlayers');
+    if (lobbyPlayersListener) lobbyRef.off('value', lobbyPlayersListener);
+
+    lobbyPlayersListener = lobbyRef.on('value', snapshot => {
+        const lobbyData = snapshot.val();
+        joinedPlayersCache = [];
+        if (lobbyData) {
+            Object.keys(lobbyData).forEach(playerIdKey => { // Renamed to avoid conflict
+                joinedPlayersCache.push({ playerId: playerIdKey, name: lobbyData[playerIdKey].name });
+            });
+        }
+        
+        const listElement = document.getElementById("joinedPlayersList");
+        if (!listElement) return;
+        listElement.innerHTML = '';
+        if (joinedPlayersCache.length === 0) {
+            listElement.innerHTML = '<li>لا يوجد لاعبون بعد...</li>';
+        } else {
+            joinedPlayersCache.forEach(player => {
+                const item = document.createElement('li');
+                item.textContent = player.name; 
+                listElement.appendChild(item);
+            });
+        }
+        updatePlayerAssignmentDropdowns();
+    }, error => {
+        console.error("Error listening to lobby players: ", error);
+        showSnackbar("خطأ في تحديث قائمة اللاعبين.");
+    });
+}
+
+function updatePlayerAssignmentDropdowns() {
+    for (let i = 1; i <= numberOfTeams; i++) {
+        const select = document.getElementById(`assignTeam${i}Player`);
+        if (select) {
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">-- اختر لاعب --</option>';
+            const hostOption = document.createElement('option');
+            hostOption.value = "HOST_PLAYER_ID"; 
+            hostOption.textContent = "المضيف (أنا)";
+            select.appendChild(hostOption);
+
+            joinedPlayersCache.forEach(player => {
+                const option = document.createElement('option');
+                option.value = player.playerId;
+                option.textContent = player.name;
+                select.appendChild(option);
+            });
+            if (joinedPlayersCache.find(p => p.playerId === currentValue) || currentValue === "HOST_PLAYER_ID") {
+                select.value = currentValue; 
+            }
+        }
+    }
+}
+
+
+function startInteractiveGameFromLobby() {
+    localTeamAssignments = {};
+    let allValidAssignments = true;
+    const assignedPlayerIds = new Set();
+
+    for (let i = 1; i <= numberOfTeams; i++) {
+        const select = document.getElementById(`assignTeam${i}Player`);
+        if (select && select.value) {
+            if (select.value !== "HOST_PLAYER_ID" && assignedPlayerIds.has(select.value)) {
+                 showSnackbar(`لا يمكن تعيين اللاعب ${select.options[select.selectedIndex].text} لأكثر من فريق.`);
+                allValidAssignments = false;
+                break;
+            }
+            localTeamAssignments[`team${i}`] = select.value;
+            if (select.value !== "HOST_PLAYER_ID") {
+                assignedPlayerIds.add(select.value);
+            }
+        }
+    }
+
+    if (!allValidAssignments || !currentGameRef) return;
+    
+    if (lobbyPlayersListener) currentGameRef.child('lobbyPlayers').off('value', lobbyPlayersListener);
+    lobbyPlayersListener = null;
+
+    currentGameRef.update({
+        'teamAssignments': localTeamAssignments,
+        'gameState/status': 'active' 
+    }).then(() => {
+        document.getElementById("lobbyDiv").style.display = "none";
+        document.getElementById("gameDiv").style.display = "block";
+        buildScoreTable(); 
+        buildCardsLayoutTable(); 
+        highlightCurrentTeam(); 
+        listenForGameUpdates(); 
+        showSnackbar("بدأت اللعبة التفاعلية!");
+    }).catch(error => {
+        console.error("Error starting interactive game: ", error);
+        showSnackbar("خطأ في بدء اللعبة.");
+    });
+}
+
+
+function listenForGameUpdates() {
+    if (!currentGameRef) return;
+    if (gameDataListener) currentGameRef.off('value', gameDataListener);
+    if (playerRequestsListener) currentGameRef.child('gameState/playerRequests').off('value', playerRequestsListener);
+
+
+    gameDataListener = currentGameRef.on('value', snapshot => {
+        if (!snapshot.exists()) {
+            showSnackbar("بيانات اللعبة غير موجودة أو تم حذفها!");
+            showSettingsScreen(); 
+            return;
+        }
+        const data = snapshot.val();
+        if (!data || !data.gameState || !data.settings) {
+            console.error("RTDB data incomplete:", data);
+            showSnackbar("بيانات اللعبة غير مكتملة من الخادم.");
+            return;
+        }
+
+        const gameState = data.gameState;
+        const settings = data.settings;
+        localTeamAssignments = data.teamAssignments || {}; 
+
+        const currentRevealedCardIdsFromDB = gameState.revealedCardIds || {};
+        let newFlipsOccurredThisSync = false;
+
+        Object.keys(currentRevealedCardIdsFromDB).forEach(cardId => {
+            if (currentRevealedCardIdsFromDB[cardId] && !revealedArray.includes(cardId)) { 
+                const cardElement = document.getElementById(cardId);
+                if (cardElement && !cardElement.classList.contains("flipped")) {
+                    console.log(`Host detected remote flip for: ${cardId}`);
+                    cardElement.classList.add("flipped");
+                    cardElement.removeAttribute('onclick');
+                    cardElement.removeAttribute('onkeydown');
+                    cardElement.setAttribute('aria-hidden', 'true');
+                    
+                    revealedArray.push(cardId); 
+                    const cardColor = cardElement.getAttribute("data-color");
+                    const cardNumber = cardElement.getAttribute("data-number");
+                    const cardInternalValue = cardElement.getAttribute("data-internal-value");
+                    
+                    // Only add to cardsRevealedThisTurn if it's the current logical turn.
+                    // This prevents processing flips that might have occurred from a previous turn for a different player.
+                    if (gameState.currentTurn === currentTurn) { 
+                        cardsRevealedThisTurn.push({id: cardId, color: cardColor, number: cardNumber, internalValue: cardInternalValue});
+                        newFlipsOccurredThisSync = true;
+                    }
+                }
+            }
+        });
+            
+        if (newFlipsOccurredThisSync) {
+            processRevealedCardsLogic();
+        }
+
+        if(data.teams) {
+            for(let i=1; i <= (settings.numberOfTeams ?? numberOfTeams); i++) {
+                const scoreEl = document.getElementById(`team${i}Score`);
+                const nameEl = document.getElementById(`team${i}Name`);
+                if(scoreEl && data.teams[`team${i}Score`] !== undefined) scoreEl.innerHTML = data.teams[`team${i}Score`];
+                if(nameEl && data.teams[`team${i}Name`] !== undefined) nameEl.innerHTML = data.teams[`team${i}Name`];
+            }
+        }
+        const currentScoreP = document.getElementById('currentScoreP');
+        if (currentScoreP) currentScoreP.textContent = gameState.currentTurnScore ?? '0';
+        newScore = Number(gameState.currentTurnScore ?? 0); // Keep newScore synced with DB for current turn
+
+        if (gameState.currentTurn !== currentTurn) { 
+            // Turn has changed (likely by host's passTurn or player's request processed)
+            currentTurn = gameState.currentTurn;
+            myColorsArrayThisTurn = [];
+            myNumsArrayThisTurn = [];
+            
+            // Opacity for cards from PREVIOUS turns should be set by passTurn function.
+            // Here, we just ensure local `cardsRevealedThisTurn` is cleared for the new turn.
+            cardsRevealedThisTurn = []; 
+            highlightCurrentTeam();
+        } else if (newFlipsOccurredThisSync) { 
+            // If flips occurred within the same turn, just update highlights (e.g. card clickability)
+            highlightCurrentTeam();
+        }
+    }, error => {
+        console.error("Error in game update listener:", error);
+        showSnackbar("خطأ في تحديث اللعبة.");
+    });
+
+    const playerRequestsRef = currentGameRef.child('gameState/playerRequests');
+    playerRequestsListener = playerRequestsRef.on('value', requestSnapshot => {
+        if (!requestSnapshot.exists()) return;
+        const requests = requestSnapshot.val();
+        if (!requests) return;
+
+        const assignedPlayerIdForCurrentTurn = localTeamAssignments[`team${currentTurn}`];
+
+        // Process Skip Turn Request
+        if (requests.skipTurn) {
+            const skippingPlayerId = requests.skipTurn;
+            if (skippingPlayerId && skippingPlayerId === assignedPlayerIdForCurrentTurn) {
+                console.log(`Host: Player ${getPlayerNameById(skippingPlayerId)} for Team ${currentTurn} requested to skip turn.`);
+                showSnackbar(`الفريق ${currentTurn} (${getPlayerNameById(skippingPlayerId)}) طلب تخطي الدور.`);
+                
+                playerRequestsRef.child('skipTurn').remove();
+
+                newScore = 0; // Explicitly set score to 0 for a skip
+                bombEffectActive = false; // Reset bomb effect if any before skip
+                
+                // Clear any cards revealed in this turn before skip, as they won't count
+                cardsRevealedThisTurn = []; 
+                myColorsArrayThisTurn = []; 
+                myNumsArrayThisTurn = [];
+
+                const currentScoreP = document.getElementById('currentScoreP');
+                if (currentScoreP) currentScoreP.textContent = '0'; // Reflect 0 score immediately
+
+                currentGameRef.child('log').push({
+                    action: `Team ${currentTurn} (Player ${getPlayerNameById(skippingPlayerId)}) skipped their turn. Score for turn: 0.`,
+                    timestamp: new Date().toISOString()
+                });
+                
+                const gameDivEl = document.getElementById("gameDiv");
+                if(gameDivEl) gameDivEl.style.pointerEvents = "none";
+                setTimeout(() => {
+                    passTurn(); // passTurn will use the newScore which is now 0
+                    if(gameDivEl) gameDivEl.style.pointerEvents = "auto";
+                }, 1500); 
+
+            } else if (skippingPlayerId) {
+                console.log(`Host: Stale/invalid skip request from ${getPlayerNameById(skippingPlayerId)}. Current turn for ${currentTurn}. Clearing.`);
+                playerRequestsRef.child('skipTurn').remove();
+            }
+        }
+
+        // Process Pass Turn Request
+        if (requests.passTurnRequest) {
+            const passingPlayerId = requests.passTurnRequest;
+            if (passingPlayerId && passingPlayerId === assignedPlayerIdForCurrentTurn) {
+                console.log(`Host: Player ${getPlayerNameById(passingPlayerId)} for Team ${currentTurn} requested to pass turn.`);
+                showSnackbar(`الفريق ${currentTurn} (${getPlayerNameById(passingPlayerId)}) أنهى دوره.`);
+                
+                playerRequestsRef.child('passTurnRequest').remove();
+                
+                // newScore is already synced from card flips by this point.
+                // bombEffectActive would also be set if a bomb was the last flip.
+                // No need to change newScore here; passTurn will use the existing value.
+
+                currentGameRef.child('log').push({
+                    action: `Team ${currentTurn} (Player ${getPlayerNameById(passingPlayerId)}) passed their turn. Score for turn: ${newScore}.`,
+                    timestamp: new Date().toISOString()
+                });
+
+                const gameDivEl = document.getElementById("gameDiv");
+                if(gameDivEl) gameDivEl.style.pointerEvents = "none";
+                setTimeout(() => {
+                    passTurn(); // passTurn uses the existing newScore
+                    if(gameDivEl) gameDivEl.style.pointerEvents = "auto";
+                }, 1500);
+
+            } else if (passingPlayerId) {
+                console.log(`Host: Stale/invalid pass turn request from ${getPlayerNameById(passingPlayerId)}. Current turn for ${currentTurn}. Clearing.`);
+                playerRequestsRef.child('passTurnRequest').remove();
+            }
+        }
+
+    }, error => {
+        console.error("Error listening to player requests:", error);
+        showSnackbar("خطأ في الاستماع لطلبات اللاعبين.");
+    });
+}
+
+function processRevealedCardsLogic() {
+    let turnOver = false;
+    // If bombEffectActive is true from a previous flip in this turn, score is already 0 and turn is over.
+    if (bombEffectActive) {
+        newScore = 0;
+        turnOver = true;
+    } else if (cardsRevealedThisTurn.length > 0) {
+        const lastFlippedCardData = cardsRevealedThisTurn[cardsRevealedThisTurn.length - 1];
+        if (lastFlippedCardData) { // Ensure there is a card to process
+            const cardColor = lastFlippedCardData.color;
+            const cardNumber = lastFlippedCardData.number;
+            const cardInternalValue = lastFlippedCardData.internalValue;
+
+            if (cardColor === 'white') { 
+                if (cardNumber === 'x2') newScore = Math.max(0, newScore) * 2;
+                else if (cardNumber === 'x3') newScore = Math.max(0, newScore) * 3;
+                else if (cardNumber === 'skip') { newScore = 0; turnOver = true; }
+                else if (cardNumber === 'bomb') { newScore = 0; bombEffectActive = true; turnOver = true; }
+            } else { 
+                // Check for duplicates using only cards revealed *before* this one in the current turn array (myColorsArrayThisTurn / myNumsArrayThisTurn)
+                let duplicateFoundThisProcessStep = false;
+                if (myColorsArrayThisTurn.includes(cardColor) || myNumsArrayThisTurn.includes(cardNumber)) {
+                    duplicateFoundThisProcessStep = true;
+                }
+
+                if (duplicateFoundThisProcessStep) {
+                    newScore = 0; turnOver = true;
+                } else {
+                    newScore += Number(cardInternalValue); 
+                    // Add to tracking arrays *after* checking, so it applies to the *next* card in this turn
+                    myColorsArrayThisTurn.push(cardColor);
+                    myNumsArrayThisTurn.push(cardNumber);
+                }
+            }
+        }
+    } else { // No cards revealed this turn, newScore should be 0 unless a bomb forced a turnover earlier
+        if(!bombEffectActive) newScore = 0;
+    }
+    
+    const currentScoreP = document.getElementById('currentScoreP');
+    if (currentScoreP) currentScoreP.textContent = newScore;
+    updatePointsToDatabase(); // Syncs newScore to gameState.currentTurnScore
+
+    if (turnOver) {
+        const gameDivEl = document.getElementById("gameDiv");
+        if(gameDivEl) gameDivEl.style.pointerEvents = "none"; 
+        setTimeout(() => {
+            passTurn(); // passTurn will use the newScore (which might be 0 due to bomb/skip/duplicate)
+            if(gameDivEl) gameDivEl.style.pointerEvents = "auto";
+        }, 2000); 
+    }
+}
+
+
+function buildScoreTable() {
+  var scoreTable = document.getElementById("scoreTable");
+  if (!scoreTable) return;
+  scoreTable.innerHTML = ''; 
+  var scoreRow = document.createElement('tr');
+
+  for (let i = 1; i <= numberOfTeams; i++) {
+    let teamNameCell = document.createElement('td');
+    teamNameCell.className = "teamNameTD";
+    teamNameCell.colSpan = '2'; 
+    teamNameCell.contentEditable = "true";
+    teamNameCell.setAttribute('aria-label', `Team ${i} Name`);
+    
+    let teamScoreCell = document.createElement('td');
+    teamScoreCell.className = "scoreTD";
+    teamScoreCell.colSpan = '1'; 
+    teamScoreCell.contentEditable = "true"; 
+    teamScoreCell.innerHTML = '0';
+    teamScoreCell.setAttribute('aria-label', `Team ${i} Score`);
+
+    teamNameCell.id = `team${i}Name`;
+    teamScoreCell.id = `team${i}Score`;
+    
+    const assignedPlayerId = localTeamAssignments[`team${i}`];
+    const teamPlayerName = getPlayerNameById(assignedPlayerId);
+    teamNameCell.innerHTML = teamPlayerName && teamPlayerName !== assignedPlayerId ? teamPlayerName : `الفريق ${i}`;
+
+
+    scoreRow.appendChild(teamNameCell);
+    scoreRow.appendChild(teamScoreCell);
+  }
+  scoreTable.appendChild(scoreRow);
+}
+
+function buildCardsLayoutTable() {
+    if (finalNamesArray.length === 0) { 
+        console.warn("buildCardsLayoutTable called with empty finalNamesArray.");
+        return; 
+    }
+
+    var gameTable = document.getElementById("cardsLayoutTable");
+    if(!gameTable) return;
+    gameTable.innerHTML = ''; 
+    var cardIndexInArray = 0; 
+    var cardIndexForFrontImage = 0; 
+    const colors = ['red', 'blue', 'green', 'yellow', 'purple']; 
+
+    for (let i = 0; i < numberOfRows; i++) { 
+        var row = document.createElement('tr');
+        let actualCardsInThisRow, leadingPaddingCells = 0, trailingPaddingCells = 0;
+        if (i === numberOfRows - 1) { 
+            actualCardsInThisRow = finalNamesArray.length - cardIndexInArray;
+            if (actualCardsInThisRow < 0) actualCardsInThisRow = 0; 
+            if (actualCardsInThisRow > 0 && actualCardsInThisRow < cardsPerRow) {
+                const emptyTotal = cardsPerRow - actualCardsInThisRow;
+                leadingPaddingCells = Math.floor(emptyTotal / 2);
+                trailingPaddingCells = Math.ceil(emptyTotal / 2);
+            } else actualCardsInThisRow = Math.min(actualCardsInThisRow, cardsPerRow);
+        } else actualCardsInThisRow = cardsPerRow;
+
+        for (let k = 0; k < leadingPaddingCells; k++) row.appendChild(document.createElement('td'));
+
+        for (let k = 0; k < actualCardsInThisRow; k++) {
+            if (cardIndexInArray < finalNamesArray.length) {
+                var cardData = finalNamesArray[cardIndexInArray];
+                var cardId = "card" + cardIndexInArray;
+                var cardColorName, cardNumberDisplay;
+
+                if (cardData.type === 'number') {
+                    cardColorName = colors[cardData.colorSet % colors.length]; 
+                    cardNumberDisplay = cardData.value.toString();
+                } else { 
+                    cardColorName = 'white'; 
+                    cardNumberDisplay = cardData.value; 
+                }
+
+                var cell = document.createElement('td'); cell.setAttribute('role', 'gridcell');
+                var container = document.createElement("section"); container.className = 'container';
+                var cardDiv = document.createElement('div'); cardDiv.id = cardId; cardDiv.className = "card";
+                cardDiv.setAttribute("data-color", cardColorName); cardDiv.setAttribute("data-number", cardNumberDisplay); 
+                cardDiv.setAttribute("data-internal-value", String(cardData.value)); 
+                cardDiv.setAttribute("data-internal-type", cardData.type); 
+                cardDiv.setAttribute("aria-label", `Card ${cardIndexForFrontImage + 1}`);
+
+                var frontImage = document.createElement("div"); frontImage.style.backgroundImage = "url(img/front/theme1/0.png)"; 
+                frontImage.style.backgroundSize = "contain"; frontImage.style.backgroundRepeat = "no-repeat";
+                var frontImgTag = document.createElement("img"); frontImgTag.src = `img/front/theme1/${cardIndexForFrontImage + 1}.png`;
+                frontImgTag.style.width = "100%"; frontImgTag.draggable = false; frontImgTag.alt = ""; 
+                frontImgTag.onerror = function() { this.src = 'img/empty.png'; this.alt = `Missing front image for card ${cardIndexForFrontImage +1}`;};
+
+                var backDiv = document.createElement('div'); backDiv.className = "back"; backDiv.id = `${cardId}_backdiv`;
+                backDiv.style.backgroundImage = `url(img/back/backgrounds/${cardColorName}.png)`;
+                backDiv.style.backgroundSize = "contain"; backDiv.style.backgroundRepeat = "no-repeat";
+                var backImg = document.createElement('img'); backImg.id = `${cardId}_backimg`;
+                let backImgName = cardNumberDisplay; 
+                backImg.src = `img/back/${backImgName}.png`; 
+                backImg.onerror = function() { this.src = 'img/back/default.png'; this.alt = `Missing back image for ${cardNumberDisplay}`;}; 
+                backImg.style.width = "80%"; backImg.style.height = "auto"; backImg.style.objectFit = "contain";
+                backImg.style.marginTop = "10%"; backImg.draggable = 'false'; backImg.alt = `${cardColorName} ${cardNumberDisplay}`;
+                var emptyImgForSizing = document.createElement("img"); emptyImgForSizing.src = "img/empty.png"; 
+                emptyImgForSizing.style.width = '100%'; emptyImgForSizing.alt = ""; 
+
+                cell.appendChild(container); container.appendChild(cardDiv);
+                cardDiv.appendChild(frontImage); frontImage.appendChild(frontImgTag); 
+                cardDiv.appendChild(backDiv); backDiv.appendChild(backImg);
+                container.appendChild(emptyImgForSizing); row.appendChild(cell);
+                
+                cardIndexInArray++; cardIndexForFrontImage++;
+            }
+        }
+        for (let k = 0; k < trailingPaddingCells; k++) row.appendChild(document.createElement('td'));
+        gameTable.appendChild(row);
+    }
+    // After building, check DB for any cards already revealed (e.g., on game re-join or refresh)
+    if (currentGameRef) {
+        currentGameRef.child('gameState/revealedCardIds').once('value', snapshot => {
+            const revealedInDb = snapshot.val() || {};
+            Object.keys(revealedInDb).forEach(rCardId => {
+                if (revealedInDb[rCardId]) {
+                    const cardEl = document.getElementById(rCardId);
+                    if (cardEl && !cardEl.classList.contains('flipped')) {
+                        cardEl.classList.add('flipped');
+                        cardEl.removeAttribute('onclick');
+                        cardEl.removeAttribute('onkeydown');
+                        cardEl.setAttribute('aria-hidden', 'true');
+                        cardEl.style.opacity = '0.5'; // Assume cards revealed in past turns are opaque
+                    }
+                    if (!revealedArray.includes(rCardId)) revealedArray.push(rCardId);
+                }
+            });
+        });
+    }
+}
+
+
+function flipCard(cardId) { 
+  var cardElement = document.getElementById(cardId);
+  if (!cardElement || cardElement.classList.contains("flipped") || cardElement.style.opacity === '0.5') return;
+
+  if (gameMode === "multiplayer") {
+      const assignedPlayerId = localTeamAssignments[`team${currentTurn}`];
+      // Only host can click if it's their assigned turn OR if no player is assigned to the current team.
+      if (assignedPlayerId && assignedPlayerId !== "HOST_PLAYER_ID") { 
+          showSnackbar("دور اللاعب المخصص لهذا الفريق.");
+          return; 
+      }
+  }
+
+  cardElement.classList.add("flipped");
+  cardElement.removeAttribute('onclick');
+  cardElement.removeAttribute('onkeydown');
+  cardElement.setAttribute('aria-hidden', 'true'); 
+
+  const cardColor = cardElement.getAttribute("data-color");
+  const cardNumber = cardElement.getAttribute("data-number"); 
+  const cardInternalValue = cardElement.getAttribute("data-internal-value");
+
+  if (!revealedArray.includes(cardId)) revealedArray.push(cardId); 
+  cardsRevealedThisTurn.push({id: cardId, color: cardColor, number: cardNumber, internalValue: cardInternalValue });
+
+  sendFlipToDatabase(cardId); // This also logs the action
+  processRevealedCardsLogic(); 
+}
+
+
+function passTurn() {
+  if (!currentGameRef) return;
+  var teamScoreElementId = `team${currentTurn}Score`;
+  var teamScoreElement = document.getElementById(teamScoreElementId);
+
+  if (teamScoreElement) {
+    var currentTeamScore = Number(teamScoreElement.innerHTML);
+    // newScore has been determined by processRevealedCardsLogic or by player skip (set to 0)
+    if (bombEffectActive) { // If a bomb was the reason for turn end
+        currentTeamScore = 0; // The bomb itself nullifies team's entire score for the round.
+        teamScoreElement.innerHTML = currentTeamScore; // Update UI
+        // And update DB for this specific team's score due to bomb
+        currentGameRef.child(`teams/team${currentTurn}Score`).set(currentTeamScore.toString());
+    } else {
+        currentTeamScore += newScore; // Add accumulated (or skipped 0) score
+        teamScoreElement.innerHTML = currentTeamScore;
+    }
+  }
+
+  // Reset turn-specific states
+  newScore = 0; 
+  const currentScoreP = document.getElementById('currentScoreP');
+  if (currentScoreP) currentScoreP.textContent = '0';
+  
+  // Set opacity for cards revealed in the turn that just ended
+  cardsRevealedThisTurn.forEach(cardInfo => {
+    var cardEl = document.getElementById(cardInfo.id);
+    if (cardEl) cardEl.style.opacity = '0.5'; 
+  });
+  
+  // Clear arrays for the next turn
+  myColorsArrayThisTurn = [];
+  myNumsArrayThisTurn = [];
+  cardsRevealedThisTurn = []; 
+  bombEffectActive = false; // Reset bomb effect for the new turn
+
+  currentTurn = (currentTurn % numberOfTeams) + 1;
+  
+  highlightCurrentTeam(); 
+  updateTurnToDatabase(); // This will update scores, currentTurn, and reset currentTurnScore to 0 in DB
+}
+
+function highlightCurrentTeam() {
+  for (let i = 1; i <= numberOfTeams; i++) {
+    const nameEl = document.getElementById(`team${i}Name`);
+    const scoreEl = document.getElementById(`team${i}Score`);
+    if (nameEl && scoreEl) {
+      let activeColor = 'transparent'; let borderColor = '1px solid white'; let fontWeight = 'normal';
+      if (i === currentTurn) {
+        activeColor = '#850808'; 
+        if (i === 1) activeColor = '#850808'; 
+        else if (i === 2) activeColor = '#4f8508'; 
+        else if (i === 3) activeColor = '#084085'; 
+        else if (i === 4) activeColor = '#9a5708'; 
+        borderColor = "3px solid #FFD900"; fontWeight = 'bold';
+      }
+      nameEl.style.backgroundColor = activeColor; scoreEl.style.backgroundColor = activeColor;
+      nameEl.style.border = borderColor; scoreEl.style.border = borderColor;
+      nameEl.style.fontWeight = fontWeight; scoreEl.style.fontWeight = fontWeight; 
+    }
+  }
+  
+  // Update card clickability based on current turn and game mode
+  const cards = document.querySelectorAll('#cardsLayoutTable .card');
+  cards.forEach(cardDiv => {
+      if (cardDiv.classList.contains('flipped') || cardDiv.style.opacity === '0.5') return; // Already revealed or old
+      
+      const currentTeamPlayerId = localTeamAssignments[`team${currentTurn}`];
+      // Host can click if:
+      // 1. Spectator mode
+      // 2. Multiplayer mode AND (no player assigned to current team OR host is assigned to current team)
+      if (gameMode === "spectator" || 
+          (gameMode === "multiplayer" && (!currentTeamPlayerId || currentTeamPlayerId === "HOST_PLAYER_ID"))) {
+          cardDiv.setAttribute("onclick", `flipCard('${cardDiv.id}')`);
+          cardDiv.setAttribute("tabindex", "0");
+          cardDiv.onkeydown = function(event) { if (event.key === 'Enter' || event.key === ' ') { flipCard(this.id); event.preventDefault(); }};
+          cardDiv.classList.remove('no-click');
+      } else { // It's a remote player's turn (or card is otherwise not clickable by host)
+          cardDiv.removeAttribute('onclick');
+          cardDiv.removeAttribute('onkeydown');
+          cardDiv.removeAttribute('tabindex');
+          cardDiv.classList.add('no-click');
+      }
+  });
+}
+
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]]; 
+  }
+}
+
+function startNewGameSession() {
+  // Clean up previous listeners
+  if (gameDataListener && currentGameRef) currentGameRef.off('value', gameDataListener);
+  if (lobbyPlayersListener && currentGameRef && currentGameRef.child('lobbyPlayers')) {
+    currentGameRef.child('lobbyPlayers').off('value', lobbyPlayersListener);
+  }
+  if (playerRequestsListener && currentGameRef && currentGameRef.child('gameState/playerRequests')) {
+     currentGameRef.child('gameState/playerRequests').off('value', playerRequestsListener);
+  }
+  
+  deleteOldGameSessions();
+  currentDocName = `RiskGame_${randomDocName(6)}`; 
+  currentGameRef = db.ref(`riskGameSessions/${currentDocName}`);
+  
+  let basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+  watchLink = `${window.location.origin}${basePath}watch.html?id=${currentDocName}`;
+  playerJoinLink = `${window.location.origin}${basePath}play.html?id=${currentDocName}`;
+
+  const watchLinkP = document.getElementById("watchLink");
+  if(watchLinkP){
+      if (gameMode === 'multiplayer') {
+          watchLinkP.innerHTML = `رابط المشاهدين: <a href="${watchLink}" target="_blank">${watchLink}</a><br>(أرسل معرّف اللعبة للاعبين: ${currentDocName} أو رابط الانضمام أدناه)`;
+      } else {
+          watchLinkP.innerHTML = `رابط المشاهدة (اضغط للنسخ): <a href="${watchLink}" target="_blank" style="word-break:break-all;">${watchLink}</a>`;
+      }
+      watchLinkP.setAttribute('aria-label', `Copy spectator link: ${watchLink}`);
+  }
+
+  // Regenerate card array for the new game
+  finalNamesArray = []; 
+  const colors = ['red', 'blue', 'green', 'yellow', 'purple']; 
+  for (let i = 0; i < numberOfBombs && finalNamesArray.length < numberOfCards; i++) finalNamesArray.push({ value: 'bomb', type: 'special', colorSet: 'white' });
+  for (let i = 0; i < numberOfSkips && finalNamesArray.length < numberOfCards; i++) finalNamesArray.push({ value: 'skip', type: 'special', colorSet: 'white' });
+  const targetX2 = 3, targetX3 = 2; 
+  for (let i = 0; i < targetX2 && finalNamesArray.length < numberOfCards; i++) finalNamesArray.push({ value: 'x2', type: 'special', colorSet: 'white' });
+  for (let i = 0; i < targetX3 && finalNamesArray.length < numberOfCards; i++) finalNamesArray.push({ value: 'x3', type: 'special', colorSet: 'white' });
+  var numericCardsPool = [];
+  for (let val = 1; val <= 9; val++) {
+      for (let cIdx = 0; cIdx < colors.length; cIdx++) numericCardsPool.push({ value: val, type: 'number', colorSet: cIdx }); 
+  }
+  shuffleArray(numericCardsPool); 
+  while (finalNamesArray.length < numberOfCards && numericCardsPool.length > 0) finalNamesArray.push(numericCardsPool.pop());
+  if (finalNamesArray.length > numberOfCards) finalNamesArray = finalNamesArray.slice(0, numberOfCards);
+  const defaultNumericCard = { value: 1, type: 'number', colorSet: 0 }; 
+  while (finalNamesArray.length < numberOfCards) finalNamesArray.push(defaultNumericCard);
+  shuffleArray(finalNamesArray);
+
+  var initialTeamData = {};
+  for(let i=1; i<=numberOfTeams; i++) {
+      initialTeamData[`team${i}Name`] = `الفريق ${i}`; 
+      initialTeamData[`team${i}Score`] = '0';
+  }
+
+  const initialGameData = {
+    settings: {
+        numberOfTeams: numberOfTeams, numberOfCards: numberOfCards,
+        numberOfBombs: numberOfBombs, numberOfSkips: numberOfSkips,
+        cardsPerRow: cardsPerRow, numberOfRows: numberOfRows,
+        gameMode: gameMode
+    },
+    gameState: {
+        currentTurn: 1, 
+        cardArrangement: finalNamesArray, 
+        revealedCardIds: {}, 
+        currentTurnScore: 0,
+        status: gameMode === 'multiplayer' ? 'lobby' : 'active',
+        playerRequests: { skipTurn: null, passTurnRequest: null } // Initialize all player request types
+    },
+    teams: initialTeamData,
+    lobbyPlayers: {}, 
+    teamAssignments: {}, 
+    lastActivity: firebase.database.ServerValue.TIMESTAMP,
+    log: { initial: {action: 'Game Created by Host', timestamp: new Date().toISOString()}} 
+  };
+
+  currentGameRef.set(initialGameData)
+    .catch(error => console.error("Error creating new game session in RTDB: ", error));
+}
+
+function sendFlipToDatabase(cardId) { 
+  if (!currentGameRef) return;
+  const updates = {};
+  updates[`gameState/revealedCardIds/${cardId}`] = true;
+  
+  currentGameRef.update(updates) // Only update revealedCardIds here
+    .catch(error => console.error("Error sending flip to RTDB: ", error));
+  
+  // Logging is now part of processRevealedCardsLogic or passTurn logic if turn ends
+  currentGameRef.child('log').push({
+      action: `Card ${cardId} flipped by team ${currentTurn} (Host Action). Score for this flip: ${newScore}.`, 
+      timestamp: new Date().toISOString()
+  }).catch(error => console.error("Error logging flip to RTDB: ", error));
+}
+
+function updatePointsToDatabase() { 
+  if (!currentGameRef) return;
+  currentGameRef.child('gameState/currentTurnScore').set(newScore)
+    .catch(error => console.error("Error updating points to RTDB: ", error));
+}
+
+function updateTurnToDatabase() { 
+  if (!currentGameRef) return;
+  var updates = {};
+  updates['gameState/currentTurn'] = currentTurn;
+  updates['gameState/currentTurnScore'] = 0; // Reset score for the new turn in DB
+   for(let i=1; i<=numberOfTeams; i++) {
+      const scoreEl = document.getElementById(`team${i}Score`);
+      if (scoreEl) { 
+        updates[`teams/team${i}Score`] = scoreEl.innerHTML; // Sync final team scores for the turn that just ended
+      }
+  }
+
+  currentGameRef.update(updates)
+    .catch(error => console.error("Error updating turn to RTDB: ", error));
+
+  currentGameRef.child('log').push({
+      action: `Turn passed to team ${currentTurn}.`, 
+      timestamp: new Date().toISOString()
+  }).catch(error => console.error("Error logging turn pass to RTDB: ", error));
+}
+
+function updateNamesAndScoresToDatabase() {
+  if (!currentGameRef) return;
+  var teamDataUpdates = {};
+  for(let i=1; i<=numberOfTeams; i++) {
+      const nameEl = document.getElementById(`team${i}Name`);
+      const scoreEl = document.getElementById(`team${i}Score`);
+      teamDataUpdates[`team${i}Name`] = nameEl ? nameEl.innerHTML : `الفريق ${i}`;
+      teamDataUpdates[`team${i}Score`] = scoreEl ? scoreEl.innerHTML : '0';
+  }
+  currentGameRef.child('teams').update(teamDataUpdates)
+    .then(() => showSnackbar("تم تحديث الأسماء والنقاط."))
+    .catch(error => {
+        console.error("Error updating names/scores to RTDB: ", error);
+        showSnackbar("فشل تحديث الأسماء والنقاط.");
+    });
+}
+
+function deleteOldGameSessions() {
+  const fourHoursAgo = Date.now() - (4 * 60 * 60 * 1000); 
+  db.ref("riskGameSessions")
+    .orderByChild("lastActivity")
+    .endAt(fourHoursAgo) 
+    .once("value")
+    .then(function (snapshot) {
+      snapshot.forEach(function (childSnapshot) {
+        childSnapshot.ref.remove().catch(error => console.error("Error deleting old game session: ", error, childSnapshot.key));
+      });
+    }).catch(error => console.error("Error fetching old game sessions for deletion: ", error));
+}
+
+function randomDocName(length) {
+  var result = '';
+  var characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  var charactersLength = characters.length;
+  for (var i = 0; i < length; i++) result += characters.charAt(Math.floor(Math.random() * charactersLength));
+  return result;
+}
+
+function copyWatchLink() { 
+  let linkToCopy = "";
+  if (gameMode === 'multiplayer' && playerJoinLink) {
+      linkToCopy = playerJoinLink; 
+      showSnackbar("تم نسخ رابط انضمام اللاعبين!");
+  } else if (watchLink) {
+      linkToCopy = watchLink;
+      showSnackbar("تم نسخ رابط المشاهدة!");
+  } else {
+      showSnackbar("لا يوجد رابط لنسخه بعد.");
+      return;
+  }
+
+  var copyContainer = document.getElementById("forCopy");
+  if(!copyContainer) return;
+  var inputElement = document.createElement("input");
+  inputElement.type = "text"; inputElement.value = linkToCopy;
+  copyContainer.appendChild(inputElement);
+  inputElement.select(); inputElement.setSelectionRange(0, 99999); 
+  try {
+    var successful = document.execCommand("copy");
+    if (!successful) {
+         showSnackbar("فشل النسخ التلقائي. الرجاء النسخ يدوياً.");
+    }
+  } catch (err) {
+    showSnackbar("فشل النسخ. الرجاء النسخ يدوياً."); console.error('Failed to copy: ', err);
+  }
+  copyContainer.removeChild(inputElement);
+}
+
+function showSnackbar(message) {
+  var snackbar = document.getElementById("snackbar");
+  if(!snackbar) return;
+  snackbar.textContent = message;
+  snackbar.className = "show";
+  setTimeout(function () { snackbar.className = snackbar.className.replace("show", ""); }, 3000);
+}
+
+</script>
+  
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

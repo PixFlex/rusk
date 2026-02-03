@@ -1,0 +1,378 @@
+/******************************************/
+/* The snackbar - position it at the bottom and in the middle of the screen */
+#snackbar {
+  visibility: hidden; /* Hidden by default. Visible on click */
+  min-width: 250px; /* Set a default minimum width */
+  margin-left: -125px; /* Divide value of min-width by 2 */
+  background-color: #333; /* Black background color */
+  color: #fff; /* White text color */
+  text-align: center; /* Centered text */
+  border-radius: 2px; /* Rounded borders */
+  padding: 16px; /* Padding */
+  position: fixed; /* Sit on top of the screen */
+  z-index: 1001; /* Add a z-index if needed, higher than other elements */
+  left: 50%; /* Center the snackbar */
+  bottom: 30px; /* 30px from the bottom */
+}
+
+/* Show the snackbar when clicking on a button (class added with JavaScript) */
+#snackbar.show {
+  visibility: visible; /* Show the snackbar */
+  -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
+  animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+/* Animations to fade the snackbar in and out */
+@-webkit-keyframes fadein {
+  from {bottom: 0; opacity: 0;}
+  to {bottom: 30px; opacity: 1;}
+}
+
+@keyframes fadein {
+  from {bottom: 0; opacity: 0;}
+  to {bottom: 30px; opacity: 1;}
+}
+
+@-webkit-keyframes fadeout {
+  from {bottom: 30px; opacity: 1;}
+  to {bottom: 0; opacity: 0;}
+}
+
+@keyframes fadeout {
+  from {bottom: 30px; opacity: 1;}
+  to {bottom: 0; opacity: 0;}
+}
+/******************************************/
+@font-face {
+  font-family: Dimbo;
+  src: url(fonts/Dimbo.ttf);
+}
+@font-face {
+  font-family: ltBukraBold;
+  src: url(fonts/29ltbukrabold.otf);
+}
+@font-face {
+  font-family: AlHurraBold;
+  src: url(fonts/AlHurraFontBold.ttf);
+}
+@font-face {
+  font-family: impact;
+  src: url(fonts/impact.ttf);
+}
+.myBody {
+  padding:0;
+  margin:0;
+ /* background-image: url(https://flashi.me/img/risk/background.png);*/
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-color: #001f46;
+  color: white;
+  font-family: 'ltBukraBold', Arial, sans-serif;
+}
+/*///////////////////////////////*/
+.container {
+  position: relative;
+  width: 100%;
+}
+.card {
+  position: absolute;
+  width: 100%;
+  cursor: pointer;
+  -webkit-transition: -webkit-transform 1s;
+  -moz-transition: -moz-transform 1s;
+  -o-transition: -o-transform 1s;
+  transition: transform 1s;
+  -webkit-transform-style: preserve-3d;
+  -moz-transform-style: preserve-3d;
+  -o-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  -webkit-transform-origin: 50% 50%;
+}
+.card div {
+  position: absolute;
+  width: 100%;
+  display: block;
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  -o-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.card .back {
+  /* background-image dynamically set */
+  background-size:contain;
+  background-repeat: no-repeat;
+  -webkit-transform: rotateY( 180deg );
+  -moz-transform: rotateY( 180deg );
+  -o-transform: rotateY( 180deg );
+  transform: rotateY( 180deg );
+}
+.card.flipped {
+  -webkit-transform: rotateY( 180deg );
+  -moz-transform: rotateY( 180deg );
+  -o-transform: rotateY( 180deg );
+  transform: rotateY( 180deg );
+}
+.card.no-click {
+    cursor: default !important;
+}
+/*///////////////////////////////*/
+.gameDiv {
+  position: relative;
+  margin: 0 auto;
+  width: 90%;
+  max-width: 1000px;
+  padding-top: 2vmin;
+}
+.gameTable {
+  table-layout: fixed;
+  margin: 0 auto;
+  width: 100%;
+  border-spacing: 1vmin;
+}
+
+.logoTable {
+  table-layout: fixed;
+  margin: 0 auto;
+  width: 100%;
+  border-spacing: 1vmin;
+  margin-bottom: 3vmin;
+}
+
+/* New Settings UI Styles */
+.settingsContainer, .lobbyContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 2vmin;
+    padding: 3vmin;
+    background-color: rgba(0, 20, 60, 0.85); 
+    border-radius: 15px;
+    border: 2px solid #FFD900; 
+    box-shadow: 0 0 20px rgba(255, 217, 0, 0.5);
+}
+
+.settingGroup, .lobbySection {
+    display: flex;
+    flex-direction: column; 
+    gap: 1vmin;
+    padding: 1.5vmin;
+    background-color: rgba(10, 30, 70, 0.75);
+    border-radius: 8px;
+}
+
+@media (min-width: 600px) { 
+    .settingGroup, .lobbySection {
+        flex-direction: row; 
+        justify-content: space-between;
+        align-items: center;
+    }
+}
+
+.settingLabel, .lobbyLabel {
+    font-size: 2.8vmin;
+    color: #FFFFFF; 
+    flex-basis: 40%; 
+    text-align: right; 
+    padding-left: 1vmin;
+}
+
+.mySelect {
+  font-family: 'ltBukraBold', Arial, sans-serif;
+  font-size:2.5vmin;
+  height:7vmin;
+  width: 100%; 
+  box-sizing: border-box;
+  background-color: #001f46; 
+  color: #FFFFFF; 
+  border: 2px solid #FFD900; 
+  border-radius: 5px;
+  padding: 1vmin;
+  flex-grow: 1; 
+}
+
+.startBtn, .lobbyBtn {
+  font-family: 'ltBukraBold', Arial, sans-serif;
+  font-size:3.5vmin;
+  line-height:10vmin;
+  height: 10vmin;
+  cursor: pointer;
+  background-color: rgb(255, 217, 0);
+  color: rgb(85, 27, 0);
+  text-align: center;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 2vmin;
+  transition: background-color 0.3s ease, transform 0.1s ease;
+}
+.startBtn:hover, .lobbyBtn:hover {
+    background-color: rgb(235, 197, 0);
+    transform: scale(1.02);
+}
+#joinedPlayersList {
+    list-style-type: none;
+    padding: 0;
+    max-height: 150px;
+    overflow-y: auto;
+    background-color: rgba(0,0,0,0.2);
+    border-radius: 5px;
+    padding: 1vmin;
+    color: #FFD900;
+}
+#joinedPlayersList li {
+    padding: 0.5vmin;
+    border-bottom: 1px solid rgba(255,217,0,0.3);
+}
+#joinedPlayersList li:last-child {
+    border-bottom: none;
+}
+
+
+.updatetBtn {
+  font-size:2.5vmin; 
+  line-height: normal; 
+  padding: 1.5vmin 2vmin; 
+  cursor: pointer;
+  color: rgb(255, 217, 0);
+  text-align: center;
+  background-color: transparent;
+  border: 1px solid rgb(255, 217, 0);
+  border-radius: 5px;
+  white-space: nowrap; 
+}
+.settingsOpenBtn {
+  font-size:1.8vmin; 
+  line-height:normal; 
+  background-color: #4CAF50; 
+  color: white; border: none; 
+  padding: 1.5vmin; 
+  border-radius: 5px;
+  height: auto; 
+  min-width: auto; 
+}
+
+
+.teamNameTD {
+  font:3vmin ltBukraBold;
+  height:9vmin;
+  text-align: center;
+  vertical-align: middle;
+}
+.scoreTD {
+  font:4vmin ltBukraBold;
+  height:9vmin;
+  text-align: center;
+  vertical-align: middle;
+}
+[contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+img {
+    border-radius: 30px; /* This was likely intended for specific images, not all */
+}
+#logoImg1, #logoImg2, #cardsLayoutTable img, .card img { /* More specific image styling */
+    border-radius: 10px; /* Example, adjust as needed */
+}
+
+
+#watchLink a, #playerLinkInfo a {
+    color: white;
+    text-decoration: underline;
+}
+#watchLink a:hover, #playerLinkInfo a:hover {
+    color: #FFD900; /* yellow */
+}
+#gameIdDisplay, #playerLinkInfo {
+    font-size: 2.5vmin;
+    color: #FFD900;
+    margin-bottom: 1vmin;
+    word-break: break-all;
+}
+
+
+
+
+/* Custom Modal Styles */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 1000; /* Sit on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgba(0,0,0,0.75); /* Darker semi-transparent background */
+  direction: rtl; /* Right-to-left for Arabic */
+  display: flex; /* For centering content */
+  align-items: center; /* For centering content */
+  justify-content: center; /* For centering content */
+}
+
+.modal-content {
+  background-color: #282828; /* Dark background for the modal content */
+  color: #fff; /* White text */
+  margin: auto; /* Centered */
+  padding: 25px;
+  border: 2px solid #FFD900; /* Gold border */
+  border-radius: 10px;
+  width: 90%; 
+  max-width: 450px; /* Maximum width */
+  box-shadow: 0 5px 20px rgba(255, 217, 0, 0.4); /* Gold glow */
+  text-align: center;
+  position: relative;
+  font-family: 'AlHurraBold', Arial, sans-serif; /* Consistent font */
+}
+
+/* Ensure modal is hidden initially if JS is slow to hide it via style.display */
+.modal:not([style*="display: block"]) {
+    display: none !important;
+}
+
+
+.close-button {
+  color: #aaa;
+  position: absolute;
+  top: 10px;
+  left: 15px; /* Adjusted for RTL */
+  font-size: 32px;
+  font-weight: bold;
+  line-height: 1; 
+}
+
+.close-button:hover,
+.close-button:focus {
+  color: #FFD900; /* Gold on hover */
+  text-decoration: none;
+  cursor: pointer;
+  outline: none; /* Remove default focus outline if you have custom focus style */
+}
+
+
+
+@media (max-width: 480px) {
+    .container {
+        max-width: 80px; /* Smaller cards on small screens */
+    }
+     .updatetBtn, .settingsOpenBtn {
+        padding: 6px 10px;
+        font-size: 0.8em;
+    }
+    .modal-content {
+        padding: 20px;
+        width: 75%;
+        margin-top: 50px;
+    }
+    .modal-content h3 {
+        font-size: 1.2em;
+    }
+    .modal-content p {
+        font-size: 0.9em;
+    }
+    .close-button {
+        font-size: 28px;
+        top: 5px;
+        left: 10px;
+    }
+}
